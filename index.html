@@ -10,19 +10,19 @@
   <div class="main-board">
     <!-- 左側操作區 -->
     <div class="left-panel">
-      <!-- 科目代碼 名稱 (上方白色區塊) -->
+      <!-- 科目代碼 名稱 -->
       <div class="input-card">
         <label class="card-title">科目代碼 名稱</label>
         <div class="input-row">
           <input type="text" id="course-code" placeholder="代碼 (例: CS101)">
-          <input type="text" id="course-name" placeholder="課程名稱 (例: 程式設計)">
+          <input type="text" id="course-name" placeholder="課程名稱 (例: 演算法)">
         </div>
       </div>
 
-      <!-- 節次 (中間白色區塊) -->
+      <!-- 節次 (支援連續節次範圍) -->
       <div class="input-card">
-        <label class="card-title">節次</label>
-        <div class="input-row">
+        <label class="card-title">節次（可選連續節次）</label>
+        <div class="input-row period-range-row">
           <select id="course-day">
             <option value="1">星期一</option>
             <option value="2">星期二</option>
@@ -30,7 +30,17 @@
             <option value="4">星期四</option>
             <option value="5">星期五</option>
           </select>
-          <select id="course-period">
+          <select id="course-period-start" title="開始節次">
+            <option value="1">第 1 節</option>
+            <option value="2">第 2 節</option>
+            <option value="3">第 3 節</option>
+            <option value="4">第 4 節</option>
+            <option value="5">第 5 節</option>
+            <option value="6">第 6 節</option>
+            <option value="7">第 7 節</option>
+          </select>
+          <span class="range-tilde">～</span>
+          <select id="course-period-end" title="結束節次">
             <option value="1">第 1 節</option>
             <option value="2">第 2 節</option>
             <option value="3">第 3 節</option>
@@ -42,7 +52,7 @@
         </div>
       </div>
 
-      <!-- 加入 / 刪除 按鈕 (淡藍色按鈕) -->
+      <!-- 加入 / 刪除 按鈕 -->
       <div class="button-group">
         <button id="btn-add" class="action-btn">加入</button>
         <button id="btn-delete" class="action-btn">刪除</button>
@@ -59,7 +69,7 @@
       </div>
     </div>
 
-    <!-- 右側課表區 (黃色底表格) -->
+    <!-- 右側課表區 -->
     <div class="right-panel">
       <table class="schedule-table" id="schedule-table">
         <thead>
@@ -76,7 +86,7 @@
           <!-- 由 JavaScript 動態產生 1~7 節 -->
         </tbody>
       </table>
-      <p class="hint-text">提示：直接點擊課表內的課程也可以快速刪除</p>
+      <p class="hint-text">提示：直接點擊課表內的課程也可以快速刪除整門課</p>
     </div>
   </div>
 
