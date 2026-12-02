@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>排課表系統</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="main-board">
+    <!-- 左側操作區 -->
+    <div class="left-panel">
+      <!-- 科目代碼 名稱 (上方白色區塊) -->
+      <div class="input-card">
+        <label class="card-title">科目代碼 名稱</label>
+        <div class="input-row">
+          <input type="text" id="course-code" placeholder="代碼 (例: CS101)">
+          <input type="text" id="course-name" placeholder="課程名稱 (例: 程式設計)">
+        </div>
+      </div>
+
+      <!-- 節次 (中間白色區塊) -->
+      <div class="input-card">
+        <label class="card-title">節次</label>
+        <div class="input-row">
+          <select id="course-day">
+            <option value="1">星期一</option>
+            <option value="2">星期二</option>
+            <option value="3">星期三</option>
+            <option value="4">星期四</option>
+            <option value="5">星期五</option>
+          </select>
+          <select id="course-period">
+            <option value="1">第 1 節</option>
+            <option value="2">第 2 節</option>
+            <option value="3">第 3 節</option>
+            <option value="4">第 4 節</option>
+            <option value="5">第 5 節</option>
+            <option value="6">第 6 節</option>
+            <option value="7">第 7 節</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 加入 / 刪除 按鈕 (淡藍色按鈕) -->
+      <div class="button-group">
+        <button id="btn-add" class="action-btn">加入</button>
+        <button id="btn-delete" class="action-btn">刪除</button>
+      </div>
+
+      <!-- 抵免課程檢查區 -->
+      <div class="waiver-card">
+        <div class="waiver-header">已抵免科目清單（避免重複選課）</div>
+        <div class="waiver-input-row">
+          <input type="text" id="waiver-input" placeholder="輸入已抵免代碼或名稱">
+          <button id="btn-add-waiver" class="small-btn">新增抵免</button>
+        </div>
+        <ul id="waiver-list" class="waiver-list"></ul>
+      </div>
+    </div>
+
+    <!-- 右側課表區 (黃色底表格) -->
+    <div class="right-panel">
+      <table class="schedule-table" id="schedule-table">
+        <thead>
+          <tr>
+            <th class="corner-cell">\</th>
+            <th>一</th>
+            <th>二</th>
+            <th>三</th>
+            <th>四</th>
+            <th>五</th>
+          </tr>
+        </thead>
+        <tbody id="schedule-body">
+          <!-- 由 JavaScript 動態產生 1~7 節 -->
+        </tbody>
+      </table>
+      <p class="hint-text">提示：直接點擊課表內的課程也可以快速刪除</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
