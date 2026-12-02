@@ -1,1 +1,1 @@
-(網址)[https://mathlover111.github.io/choclass/]
+[網址](https://mathlover111.github.io/choclass/)
