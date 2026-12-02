@@ -34,7 +34,7 @@ body {
   gap: 18px;
 }
 
-/* 草圖中的白色輸入框區塊 */
+/* 白色輸入框區塊 */
 .input-card {
   background-color: #ffffff;
   border: 2px solid #1a1a1a;
@@ -55,6 +55,7 @@ body {
 .input-row {
   display: flex;
   gap: 8px;
+  align-items: center;
 }
 
 .input-row input,
@@ -67,7 +68,13 @@ body {
   background-color: #fafafa;
 }
 
-/* 草圖中的淡藍色「加入」「刪除」按鈕 */
+.range-tilde {
+  font-weight: bold;
+  color: #1a1a1a;
+  flex-shrink: 0;
+}
+
+/* 淡藍色「加入」「刪除」按鈕 */
 .button-group {
   display: flex;
   flex-direction: column;
@@ -133,6 +140,7 @@ body {
   font-weight: bold;
   cursor: pointer;
   border-radius: 3px;
+  white-space: nowrap;
 }
 
 .small-btn:hover {
@@ -146,7 +154,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  max-height: 90px;
+  max-height: 110px;
   overflow-y: auto;
 }
 
@@ -183,7 +191,7 @@ body {
 .schedule-table {
   width: 100%;
   border-collapse: collapse;
-  background-color: #ece65b; /* 草圖中的亮黃色底 */
+  background-color: #ece65b; /* 草圖亮黃色底 */
   border: 2px solid #1a1a1a;
   table-layout: fixed;
 }
@@ -236,6 +244,14 @@ body {
   font-weight: bold;
   display: block;
   word-break: break-all;
+  margin-top: 2px;
+}
+
+.cell-span-badge {
+  font-size: 10px;
+  color: #666;
+  display: block;
+  margin-top: 3px;
 }
 
 .hint-text {
@@ -244,7 +260,6 @@ body {
   margin: 8px 0 0 0;
 }
 
-/* 手機或窄螢幕自動改為上下排列 */
 @media (max-width: 720px) {
   .main-board {
     flex-direction: column;
