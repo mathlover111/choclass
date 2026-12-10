@@ -50,6 +50,7 @@ const geEndSelect = document.getElementById("ge-end");
 const geCampusSelect = document.getElementById("ge-campus");
 const btnAddGe = document.getElementById("btn-add-ge");
 const geList = document.getElementById("ge-list");
+const geCount = document.getElementById("ge-count");
 
 // 同步結束節次不小於開始節次
 coursePeriodStart.addEventListener("change", () => {
@@ -62,7 +63,7 @@ geStartSelect.addEventListener("change", () => {
   if (parseInt(geEndSelect.value, 10) < s) geEndSelect.value = s;
 });
 
-// 1. 渲染右側課表 (支援連續節次合併 + 顯示校區標籤)
+// 1. 渲染中間黃色課表
 function renderSchedule() {
   scheduleBody.innerHTML = "";
   const skipCells = new Set();
@@ -142,10 +143,10 @@ function removeCourseGroup(day, targetPeriod) {
   }
 }
 
-// 共用的加入課表函式（主表單與通識候選區共用）
+// 共用的加入課表函式
 function tryAddCourseToSchedule({ code, name, day, startP, endP, campus }) {
   if (!code && !name) {
-    alert("請輸入「科目代碼」或「課程名稱」！[cite: 3]");
+    alert("請輸入「科目代碼」或「課程名稱」！[cite: 4]");
     return false;
   }
 
@@ -154,20 +155,12 @@ function tryAddCourseToSchedule({ code, name, day, startP, endP, campus }) {
     return false;
   }
 
-  // 檢查是否已抵免
   if (checkIsWaived(code, name)) {
     alert(`⚠️ 無法加入！\n「${code} ${name}」已在你的【已抵免清單】中，避免重複修課。`);
     return false;
   }
 
-  // 檢查衝堂
-  const conflictNames = [];
-  for (let p = startP; p <= endP; p++) {
-    const existing = scheduleData[`${day}-${p}`];
-    if (existing && !conflictNames.includes(existing.name)) {
-      conflictNames.push(existing.name);
-    }
-  }
+  const conflictNames = getConflicts(day, startP, endP);
 
   if (conflictNames.length > 0) {
     const overwrite = confirm(
@@ -194,6 +187,18 @@ function tryAddCourseToSchedule({ code, name, day, startP, endP, campus }) {
   return true;
 }
 
+// 取得某時段內衝堂的課程名稱陣列
+function getConflicts(day, startP, endP) {
+  const conflicts = [];
+  for (let p = startP; p <= endP; p++) {
+    const existing = scheduleData[`${day}-${p}`];
+    if (existing && !conflicts.includes(existing.name)) {
+      conflicts.push(existing.name);
+    }
+  }
+  return conflicts;
+}
+
 // 2. 渲染已抵免清單
 function renderWaivers() {
   waiverList.innerHTML = "";
@@ -203,7 +208,7 @@ function renderWaivers() {
     li.className = "waiver-tag";
     li.innerHTML = `
       <span>${escapeHTML(item)}</span>
-      <button title="移除抵免紀錄">&times;</button>
+      <button type="button" title="移除抵免紀錄">&times;</button>
     `;
 
     li.querySelector("button").addEventListener("click", () => {
@@ -215,37 +220,58 @@ function renderWaivers() {
   });
 }
 
-// 3. 渲染右側藍色框框「通識候選清單」
+// 3. 渲染最右側「通識候選清單」（可查看所有詳細資訊與即時衝堂狀態）
 function renderGeCandidates() {
   geList.innerHTML = "";
+  geCount.textContent = geCandidates.length;
+
+  if (geCandidates.length === 0) {
+    geList.innerHTML = `<div style="font-size:12px;color:#666;text-align:center;padding:12px;">目前還沒有收藏任何通識課程</div>`;
+    return;
+  }
 
   geCandidates.forEach((ge, index) => {
-    // 檢查目前這門通識是否已經排在課表裡
+    // 檢查是否已經在目前課表裡
     const isAlreadyInSchedule = Object.values(scheduleData).some(
-      (c) => c.name === ge.name && (c.code === (ge.code || "無代碼"))
+      (c) => c.name === ge.name && c.code === (ge.code || "無代碼")
     );
+
+    // 檢查此時段與目前課表的衝堂情形（排除自己本身）
+    const conflicts = getConflicts(ge.day, ge.start, ge.end).filter(
+      (cName) => cName !== ge.name
+    );
+
+    let statusHtml = "";
+    if (isAlreadyInSchedule) {
+      statusHtml = `<div class="ge-status-badge ge-status-ok">✓ 已排入目前課表</div>`;
+    } else if (conflicts.length > 0) {
+      statusHtml = `<div class="ge-status-badge ge-status-conflict">⚠️ 與「${escapeHTML(conflicts.join("、"))}」衝堂</div>`;
+    } else {
+      statusHtml = `<div class="ge-status-badge ge-status-ok">🟢 空堂，可直接排入</div>`;
+    }
+
+    const timeLabel =
+      ge.start === ge.end
+        ? `星期${getDayText(ge.day)} 第 ${ge.start} 節`
+        : `星期${getDayText(ge.day)} 第 ${ge.start}～${ge.end} 節`;
 
     const card = document.createElement("div");
     card.className = "ge-item-card";
-    const timeLabel =
-      ge.start === ge.end
-        ? `週${getDayText(ge.day)} 第${ge.start}節`
-        : `週${getDayText(ge.day)} 第${ge.start}~${ge.end}節`;
-
     card.innerHTML = `
       <div class="ge-item-top">
         <div>
           <div class="ge-item-title">${escapeHTML(ge.name)}</div>
-          ${ge.code ? `<div class="ge-item-code">${escapeHTML(ge.code)}</div>` : ""}
+          <div class="ge-item-code">代碼：${ge.code ? escapeHTML(ge.code) : "無代碼"}</div>
         </div>
-        <button class="ge-del-btn" title="從候選移除">&times;</button>
+        <button type="button" class="ge-del-btn" title="刪除此候選通識">&times;</button>
       </div>
       <div class="ge-item-meta">
         <span>🕒 ${timeLabel}</span>
         ${ge.campus ? `<span class="ge-campus-pill">${escapeHTML(ge.campus)}</span>` : ""}
       </div>
-      <button class="ge-apply-btn ${isAlreadyInSchedule ? "is-scheduled" : ""}">
-        ${isAlreadyInSchedule ? "✓ 已在課表中（點擊重排）" : "＋ 排入課表"}
+      ${statusHtml}
+      <button type="button" class="ge-apply-btn ${isAlreadyInSchedule ? "is-scheduled" : ""}">
+        ${isAlreadyInSchedule ? "↺ 重新排入課表" : "＋ 排入課表"}
       </button>
     `;
 
@@ -261,8 +287,8 @@ function renderGeCandidates() {
         code: ge.code,
         name: ge.name,
         day: ge.day,
-        startP: ge.start,
-        endP: ge.end,
+        startP: Number(ge.start),
+        endP: Number(ge.end),
         campus: ge.campus
       });
     });
@@ -337,7 +363,7 @@ btnAddWaiver.addEventListener("click", () => {
   }
 });
 
-// 新增通識到右側藍框候選清單
+// 新增通識到右側候選清單
 btnAddGe.addEventListener("click", () => {
   const code = geCodeInput.value.trim();
   const name = geNameInput.value.trim();
@@ -347,7 +373,8 @@ btnAddGe.addEventListener("click", () => {
   const campus = geCampusSelect.value;
 
   if (!name) {
-    alert("請輸入通識名稱！");
+    alert("請輸入「通識名稱」再加入候選清單！");
+    geNameInput.focus();
     return;
   }
   if (end < start) {
