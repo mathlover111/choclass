@@ -4,14 +4,35 @@ let waivedCourses = JSON.parse(localStorage.getItem("myWaivedCourses")) || [
   "GE101",
   "大一英文"
 ];
+let geCandidates = JSON.parse(localStorage.getItem("myGeCandidates")) || [
+  {
+    id: "ge-demo-1",
+    code: "GEC2015",
+    name: "心理學與生活",
+    day: "3",
+    start: 3,
+    end: 4,
+    campus: "民生校區"
+  },
+  {
+    id: "ge-demo-2",
+    code: "GEC3042",
+    name: "電影賞析",
+    day: "5",
+    start: 2,
+    end: 3,
+    campus: "屏商校區"
+  }
+];
 
-// DOM 元素
+// 主面板 DOM 元素
 const scheduleBody = document.getElementById("schedule-body");
 const courseCodeInput = document.getElementById("course-code");
 const courseNameInput = document.getElementById("course-name");
 const courseDaySelect = document.getElementById("course-day");
 const coursePeriodStart = document.getElementById("course-period-start");
 const coursePeriodEnd = document.getElementById("course-period-end");
+const courseCampusSelect = document.getElementById("course-campus");
 
 const btnAdd = document.getElementById("btn-add");
 const btnDelete = document.getElementById("btn-delete");
@@ -20,35 +41,42 @@ const waiverInput = document.getElementById("waiver-input");
 const btnAddWaiver = document.getElementById("btn-add-waiver");
 const waiverList = document.getElementById("waiver-list");
 
-// 當開始節次改變時，如果結束節次比開始節次小，自動同步過去
+// 右側通識候選 DOM 元素
+const geCodeInput = document.getElementById("ge-code");
+const geNameInput = document.getElementById("ge-name");
+const geDaySelect = document.getElementById("ge-day");
+const geStartSelect = document.getElementById("ge-start");
+const geEndSelect = document.getElementById("ge-end");
+const geCampusSelect = document.getElementById("ge-campus");
+const btnAddGe = document.getElementById("btn-add-ge");
+const geList = document.getElementById("ge-list");
+
+// 同步結束節次不小於開始節次
 coursePeriodStart.addEventListener("change", () => {
-  const startVal = parseInt(coursePeriodStart.value, 10);
-  const endVal = parseInt(coursePeriodEnd.value, 10);
-  if (endVal < startVal) {
-    coursePeriodEnd.value = startVal;
-  }
+  const s = parseInt(coursePeriodStart.value, 10);
+  if (parseInt(coursePeriodEnd.value, 10) < s) coursePeriodEnd.value = s;
 });
 
-// 1. 渲染右側課表 (支援連續節次自動合併儲存格 rowspan)
+geStartSelect.addEventListener("change", () => {
+  const s = parseInt(geStartSelect.value, 10);
+  if (parseInt(geEndSelect.value, 10) < s) geEndSelect.value = s;
+});
+
+// 1. 渲染右側課表 (支援連續節次合併 + 顯示校區標籤)
 function renderSchedule() {
   scheduleBody.innerHTML = "";
-  // 記錄哪些格子已經被上方連續課程合併過
   const skipCells = new Set();
 
   for (let period = 1; period <= 7; period++) {
     const tr = document.createElement("tr");
 
-    // 左側節次欄
     const periodTd = document.createElement("td");
     periodTd.className = "period-cell";
     periodTd.textContent = period;
     tr.appendChild(periodTd);
 
-    // 星期一(1) 到 星期五(5)
     for (let day = 1; day <= 5; day++) {
       const key = `${day}-${period}`;
-
-      // 若此格已被上方合併，直接跳過不產生 <td>
       if (skipCells.has(key)) continue;
 
       const td = document.createElement("td");
@@ -56,7 +84,6 @@ function renderSchedule() {
       const course = scheduleData[key];
 
       if (course) {
-        // 計算這門課往下連續占了幾節
         let span = 1;
         if (course.groupId) {
           for (let nextP = period + 1; nextP <= 7; nextP++) {
@@ -79,10 +106,10 @@ function renderSchedule() {
           <span class="cell-code">${escapeHTML(course.code)}</span>
           <span class="cell-name">${escapeHTML(course.name)}</span>
           ${span > 1 ? `<span class="cell-span-badge">(連上 ${span} 節)</span>` : ""}
+          ${course.campus ? `<span class="cell-campus-badge">${escapeHTML(course.campus)}</span>` : ""}
         `;
         td.title = "點擊刪除此整門課程";
 
-        // 點擊課表格子直接刪除整門連續課程
         td.addEventListener("click", () => {
           if (confirm(`確定要刪除「${course.name}」嗎？`)) {
             removeCourseGroup(day, period);
@@ -98,7 +125,7 @@ function renderSchedule() {
   }
 }
 
-// 移除整組連續課程（若有 groupId 則一併刪除同組所有節次）
+// 移除整組連續課程
 function removeCourseGroup(day, targetPeriod) {
   const target = scheduleData[`${day}-${targetPeriod}`];
   if (!target) return;
@@ -113,6 +140,58 @@ function removeCourseGroup(day, targetPeriod) {
   } else {
     delete scheduleData[`${day}-${targetPeriod}`];
   }
+}
+
+// 共用的加入課表函式（主表單與通識候選區共用）
+function tryAddCourseToSchedule({ code, name, day, startP, endP, campus }) {
+  if (!code && !name) {
+    alert("請輸入「科目代碼」或「課程名稱」！[cite: 3]");
+    return false;
+  }
+
+  if (endP < startP) {
+    alert("結束節次不能小於開始節次喔！");
+    return false;
+  }
+
+  // 檢查是否已抵免
+  if (checkIsWaived(code, name)) {
+    alert(`⚠️ 無法加入！\n「${code} ${name}」已在你的【已抵免清單】中，避免重複修課。`);
+    return false;
+  }
+
+  // 檢查衝堂
+  const conflictNames = [];
+  for (let p = startP; p <= endP; p++) {
+    const existing = scheduleData[`${day}-${p}`];
+    if (existing && !conflictNames.includes(existing.name)) {
+      conflictNames.push(existing.name);
+    }
+  }
+
+  if (conflictNames.length > 0) {
+    const overwrite = confirm(
+      `星期${getDayText(day)}第 ${startP}～${endP} 節與「${conflictNames.join("、")}」衝堂，確定要覆蓋嗎？`
+    );
+    if (!overwrite) return false;
+
+    for (let p = startP; p <= endP; p++) {
+      removeCourseGroup(day, p);
+    }
+  }
+
+  const groupId = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  for (let p = startP; p <= endP; p++) {
+    scheduleData[`${day}-${p}`] = {
+      code: code || "無代碼",
+      name: name || code,
+      campus: campus || "",
+      groupId: groupId
+    };
+  }
+
+  saveAndRender();
+  return true;
 }
 
 // 2. 渲染已抵免清單
@@ -136,10 +215,66 @@ function renderWaivers() {
   });
 }
 
-// 3. 檢查是否已抵免
+// 3. 渲染右側藍色框框「通識候選清單」
+function renderGeCandidates() {
+  geList.innerHTML = "";
+
+  geCandidates.forEach((ge, index) => {
+    // 檢查目前這門通識是否已經排在課表裡
+    const isAlreadyInSchedule = Object.values(scheduleData).some(
+      (c) => c.name === ge.name && (c.code === (ge.code || "無代碼"))
+    );
+
+    const card = document.createElement("div");
+    card.className = "ge-item-card";
+    const timeLabel =
+      ge.start === ge.end
+        ? `週${getDayText(ge.day)} 第${ge.start}節`
+        : `週${getDayText(ge.day)} 第${ge.start}~${ge.end}節`;
+
+    card.innerHTML = `
+      <div class="ge-item-top">
+        <div>
+          <div class="ge-item-title">${escapeHTML(ge.name)}</div>
+          ${ge.code ? `<div class="ge-item-code">${escapeHTML(ge.code)}</div>` : ""}
+        </div>
+        <button class="ge-del-btn" title="從候選移除">&times;</button>
+      </div>
+      <div class="ge-item-meta">
+        <span>🕒 ${timeLabel}</span>
+        ${ge.campus ? `<span class="ge-campus-pill">${escapeHTML(ge.campus)}</span>` : ""}
+      </div>
+      <button class="ge-apply-btn ${isAlreadyInSchedule ? "is-scheduled" : ""}">
+        ${isAlreadyInSchedule ? "✓ 已在課表中（點擊重排）" : "＋ 排入課表"}
+      </button>
+    `;
+
+    // 刪除候選通識
+    card.querySelector(".ge-del-btn").addEventListener("click", () => {
+      geCandidates.splice(index, 1);
+      saveAndRender();
+    });
+
+    // 一鍵排入主課表
+    card.querySelector(".ge-apply-btn").addEventListener("click", () => {
+      tryAddCourseToSchedule({
+        code: ge.code,
+        name: ge.name,
+        day: ge.day,
+        startP: ge.start,
+        endP: ge.end,
+        campus: ge.campus
+      });
+    });
+
+    geList.appendChild(card);
+  });
+}
+
+// 檢查是否已抵免
 function checkIsWaived(code, name) {
-  const cleanCode = code.trim().toLowerCase();
-  const cleanName = name.trim().toLowerCase();
+  const cleanCode = (code || "").trim().toLowerCase();
+  const cleanName = (name || "").trim().toLowerCase();
 
   return waivedCourses.some((waived) => {
     const w = waived.trim().toLowerCase();
@@ -147,73 +282,28 @@ function checkIsWaived(code, name) {
   });
 }
 
-// 4. 點擊「加入」按鈕（支援單節或連續多節）
+// 主面板「加入」按鈕
 btnAdd.addEventListener("click", () => {
-  const code = courseCodeInput.value.trim();
-  const name = courseNameInput.value.trim();
-  const day = courseDaySelect.value;
-  const startP = parseInt(coursePeriodStart.value, 10);
-  const endP = parseInt(coursePeriodEnd.value, 10);
+  const added = tryAddCourseToSchedule({
+    code: courseCodeInput.value.trim(),
+    name: courseNameInput.value.trim(),
+    day: courseDaySelect.value,
+    startP: parseInt(coursePeriodStart.value, 10),
+    endP: parseInt(coursePeriodEnd.value, 10),
+    campus: courseCampusSelect.value
+  });
 
-  if (!code && !name) {
-    alert("請輸入「科目代碼」或「課程名稱」！[cite: 2]");
-    return;
+  if (added) {
+    courseCodeInput.value = "";
+    courseNameInput.value = "";
   }
-
-  if (endP < startP) {
-    alert("結束節次不能小於開始節次喔！");
-    return;
-  }
-
-  // 檢查是否已經抵免過
-  if (checkIsWaived(code, name)) {
-    alert(`⚠️ 無法加入！\n「${code} ${name}」已在你的【已抵免清單】中，避免重複修課。`);
-    return;
-  }
-
-  // 檢查區間內是否有任何一節衝堂
-  const conflictNames = [];
-  for (let p = startP; p <= endP; p++) {
-    const existing = scheduleData[`${day}-${p}`];
-    if (existing && !conflictNames.includes(existing.name)) {
-      conflictNames.push(existing.name);
-    }
-  }
-
-  if (conflictNames.length > 0) {
-    const overwrite = confirm(
-      `星期${getDayText(day)}第 ${startP}～${endP} 節與「${conflictNames.join("、")}」衝堂，確定要覆蓋嗎？`
-    );
-    if (!overwrite) return;
-
-    // 若決定覆蓋，先把原本衝堂的整門課清乾淨，避免殘留半截課程
-    for (let p = startP; p <= endP; p++) {
-      removeCourseGroup(day, p);
-    }
-  }
-
-  // 產生唯一群組 ID，讓連上兩節或三節的課綁在一起
-  const groupId = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-
-  for (let p = startP; p <= endP; p++) {
-    scheduleData[`${day}-${p}`] = {
-      code: code || "無代碼",
-      name: name || code,
-      groupId: groupId
-    };
-  }
-
-  courseCodeInput.value = "";
-  courseNameInput.value = "";
-  saveAndRender();
 });
 
-// 5. 點擊「刪除」按鈕（依目前選擇的星期與節次範圍刪除）
+// 主面板「刪除」按鈕
 btnDelete.addEventListener("click", () => {
   const day = courseDaySelect.value;
   const startP = parseInt(coursePeriodStart.value, 10);
   const endP = parseInt(coursePeriodEnd.value, 10);
-
   const minP = Math.min(startP, endP);
   const maxP = Math.max(startP, endP);
 
@@ -233,7 +323,7 @@ btnDelete.addEventListener("click", () => {
   saveAndRender();
 });
 
-// 6. 新增已抵免科目
+// 新增已抵免科目
 btnAddWaiver.addEventListener("click", () => {
   const val = waiverInput.value.trim();
   if (!val) return;
@@ -247,12 +337,47 @@ btnAddWaiver.addEventListener("click", () => {
   }
 });
 
-// 儲存至 localStorage 並重新繪製畫面
+// 新增通識到右側藍框候選清單
+btnAddGe.addEventListener("click", () => {
+  const code = geCodeInput.value.trim();
+  const name = geNameInput.value.trim();
+  const day = geDaySelect.value;
+  const start = parseInt(geStartSelect.value, 10);
+  const end = parseInt(geEndSelect.value, 10);
+  const campus = geCampusSelect.value;
+
+  if (!name) {
+    alert("請輸入通識名稱！");
+    return;
+  }
+  if (end < start) {
+    alert("通識結束節次不能小於開始節次喔！");
+    return;
+  }
+
+  geCandidates.push({
+    id: `ge-${Date.now()}`,
+    code,
+    name,
+    day,
+    start,
+    end,
+    campus
+  });
+
+  geCodeInput.value = "";
+  geNameInput.value = "";
+  saveAndRender();
+});
+
+// 儲存至 localStorage 並重新繪製全部畫面
 function saveAndRender() {
   localStorage.setItem("mySchedule", JSON.stringify(scheduleData));
   localStorage.setItem("myWaivedCourses", JSON.stringify(waivedCourses));
+  localStorage.setItem("myGeCandidates", JSON.stringify(geCandidates));
   renderSchedule();
   renderWaivers();
+  renderGeCandidates();
 }
 
 function getDayText(day) {
@@ -261,7 +386,7 @@ function getDayText(day) {
 }
 
 function escapeHTML(str) {
-  return str.replace(/[&<>"']/g, (m) => ({
+  return String(str).replace(/[&<>"']/g, (m) => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
