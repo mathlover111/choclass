@@ -9,8 +9,17 @@ body {
   background-color: #e8e8e8;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   min-height: 100vh;
+}
+
+/* 外層容器：讓主面板與右側藍框通識清單並排 */
+.app-wrapper {
+  display: flex;
+  gap: 20px;
+  max-width: 1280px;
+  width: 100%;
+  align-items: stretch;
 }
 
 /* 草圖主外框：深灰色底、黑色邊框 */
@@ -21,8 +30,7 @@ body {
   padding: 24px;
   display: flex;
   gap: 28px;
-  max-width: 960px;
-  width: 100%;
+  flex: 1;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
 }
 
@@ -31,7 +39,7 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 /* 白色輸入框區塊 */
@@ -74,13 +82,46 @@ body {
   flex-shrink: 0;
 }
 
+/* 紅色框框（校區選單）與 加入/刪除 按鈕並排 */
+.middle-action-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.campus-box {
+  background-color: #ffffff;
+  border: 2px solid #1a1a1a;
+  border-radius: 3px;
+  padding: 10px 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campus-label {
+  font-size: 13px;
+  font-weight: bold;
+  color: #1a1a1a;
+}
+
+.campus-box select {
+  width: 100%;
+  padding: 7px 8px;
+  border: 1.5px solid #444;
+  border-radius: 3px;
+  font-size: 14px;
+  background-color: #fafafa;
+}
+
 /* 淡藍色「加入」「刪除」按鈕 */
 .button-group {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 10px;
-  padding-right: 10px;
 }
 
 .action-btn {
@@ -200,7 +241,7 @@ body {
 .schedule-table td {
   border: 1.5px solid #1a1a1a;
   text-align: center;
-  height: 54px;
+  height: 56px;
   color: #1a1a1a;
   padding: 4px;
 }
@@ -251,13 +292,199 @@ body {
   font-size: 10px;
   color: #666;
   display: block;
-  margin-top: 3px;
+  margin-top: 2px;
+}
+
+/* 課表內顯示校區的小框框標籤（對應草圖紅框） */
+.cell-campus-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: bold;
+  color: #7a1c1c;
+  background-color: #ffe8e8;
+  border: 1px solid #b83b3b;
+  border-radius: 3px;
 }
 
 .hint-text {
   color: #f0f0f0;
   font-size: 12px;
   margin: 8px 0 0 0;
+}
+
+/* ================= 藍色框框：右側通識候選清單 ================= */
+.ge-sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  background-color: #f7faff;
+  border: 3px solid #2b579a;
+  border-radius: 6px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  max-height: 660px;
+}
+
+.ge-header {
+  font-size: 18px;
+  font-weight: bold;
+  color: #1c3d6e;
+  text-align: center;
+  border-bottom: 2px solid #b7d7e8;
+  padding-bottom: 6px;
+}
+
+.ge-desc {
+  font-size: 12px;
+  color: #555;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.ge-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background-color: #ffffff;
+  border: 1.5px solid #9ab8d9;
+  padding: 10px;
+  border-radius: 4px;
+}
+
+.ge-form input,
+.ge-form select {
+  padding: 6px;
+  border: 1px solid #888;
+  border-radius: 3px;
+  font-size: 13px;
+  width: 100%;
+}
+
+.ge-form-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ge-add-btn {
+  background-color: #2b579a;
+  color: #ffffff;
+  border: none;
+  padding: 7px;
+  font-size: 13px;
+  font-weight: bold;
+  border-radius: 3px;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.ge-add-btn:hover {
+  background-color: #1f4175;
+}
+
+.ge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 2px;
+  flex: 1;
+}
+
+.ge-item-card {
+  background-color: #ffffff;
+  border: 1.5px solid #2b579a;
+  border-radius: 4px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ge-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.ge-item-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: #1a1a1a;
+}
+
+.ge-item-code {
+  font-size: 11px;
+  color: #666;
+}
+
+.ge-del-btn {
+  background: none;
+  border: none;
+  color: #999;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.ge-del-btn:hover {
+  color: #d93025;
+}
+
+.ge-item-meta {
+  font-size: 12px;
+  color: #333;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.ge-campus-pill {
+  font-size: 11px;
+  background-color: #ffe8e8;
+  color: #7a1c1c;
+  border: 1px solid #b83b3b;
+  padding: 0 5px;
+  border-radius: 3px;
+}
+
+.ge-apply-btn {
+  margin-top: 4px;
+  background-color: #b7d7e8;
+  color: #1a1a1a;
+  border: 1.5px solid #1a1a1a;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: bold;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.ge-apply-btn:hover {
+  background-color: #9ec8df;
+}
+
+.ge-apply-btn.is-scheduled {
+  background-color: #d4edda;
+  border-color: #28a745;
+  color: #155724;
+}
+
+@media (max-width: 1024px) {
+  .app-wrapper {
+    flex-direction: column;
+  }
+  .ge-sidebar {
+    width: 100%;
+    max-height: none;
+  }
 }
 
 @media (max-width: 720px) {
