@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>排課表系統</title>
-  <link rel="stylesheet" href="style.css">
+  <!-- 加上 ?v=3 強制瀏覽器重新載入最新樣式 -->
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <div class="app-wrapper">
-    <!-- 原本的主排課面板 -->
+    <!-- 左側＋中間：原本的主排課面板 -->
     <div class="main-board">
       <!-- 左側操作區 -->
       <div class="left-panel">
@@ -54,7 +55,7 @@
           </div>
         </div>
 
-        <!-- 紅色框框位置（校區選擇） + 右側 加入 / 刪除 按鈕 -->
+        <!-- 紅色框框位置（上課校區） + 加入 / 刪除 按鈕 -->
         <div class="middle-action-row">
           <div class="campus-box">
             <label for="course-campus" class="campus-label">上課校區</label>
@@ -69,8 +70,8 @@
           </div>
 
           <div class="button-group">
-            <button id="btn-add" class="action-btn">加入</button>
-            <button id="btn-delete" class="action-btn">刪除</button>
+            <button type="button" id="btn-add" class="action-btn">加入</button>
+            <button type="button" id="btn-delete" class="action-btn">刪除</button>
           </div>
         </div>
 
@@ -79,13 +80,13 @@
           <div class="waiver-header">已抵免科目清單（避免重複選課）</div>
           <div class="waiver-input-row">
             <input type="text" id="waiver-input" placeholder="輸入已抵免代碼或名稱">
-            <button id="btn-add-waiver" class="small-btn">新增抵免</button>
+            <button type="button" id="btn-add-waiver" class="small-btn">新增抵免</button>
           </div>
           <ul id="waiver-list" class="waiver-list"></ul>
         </div>
       </div>
 
-      <!-- 右側課表區 -->
+      <!-- 中間：黃色課表區 -->
       <div class="right-panel">
         <table class="schedule-table" id="schedule-table">
           <thead>
@@ -106,15 +107,17 @@
       </div>
     </div>
 
-    <!-- 藍色框框位置：右側通識候選清單 -->
+    <!-- 最右側藍色框框：通識候選清單 -->
     <aside class="ge-sidebar">
       <div class="ge-header">通識候選清單</div>
-      <p class="ge-desc">先把喜歡的通識加進來，選課時一鍵排入比較衝堂</p>
+      <p class="ge-desc">將喜歡的通識加入下方，可即時查看是否衝堂並一鍵排入</p>
 
       <!-- 新增通識表單 -->
       <div class="ge-form">
-        <input type="text" id="ge-code" placeholder="通識代碼 (選填)">
-        <input type="text" id="ge-name" placeholder="通識名稱 (必填)">
+        <div class="ge-form-inputs">
+          <input type="text" id="ge-code" placeholder="代碼 (選填)">
+          <input type="text" id="ge-name" placeholder="通識名稱 (必填)">
+        </div>
         <div class="ge-form-row">
           <select id="ge-day">
             <option value="1">週一</option>
@@ -151,14 +154,16 @@
           <option value="校本部">校本部</option>
           <option value="分校區">分校區</option>
         </select>
-        <button id="btn-add-ge" class="ge-add-btn">＋ 加入通識候選</button>
+        <button type="button" id="btn-add-ge" class="ge-add-btn">＋ 加入通識候選</button>
       </div>
 
-      <!-- 已儲存的通識卡片列表 -->
+      <!-- 已儲存的通識卡片列表（可查看時間、校區、衝堂狀態） -->
+      <div class="ge-list-title">已收藏的通識（<span id="ge-count">0</span> 門）</div>
       <div id="ge-list" class="ge-list"></div>
     </aside>
   </div>
 
-  <script src="script.js"></script>
+  <!-- 加上 ?v=3 強制瀏覽器重新載入最新程式 -->
+  <script src="script.js?v=3"></script>
 </body>
 </html>
