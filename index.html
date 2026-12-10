@@ -4,12 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>排課表系統</title>
-  <!-- 加上 ?v=3 強制瀏覽器重新載入最新樣式 -->
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <div class="app-wrapper">
-    <!-- 左側＋中間：原本的主排課面板 -->
+    <!-- 左側＋中間：主排課面板 -->
     <div class="main-board">
       <!-- 左側操作區 -->
       <div class="left-panel">
@@ -55,7 +54,7 @@
           </div>
         </div>
 
-        <!-- 紅色框框位置（上課校區） + 加入 / 刪除 按鈕 -->
+        <!-- 上課校區 + 加入 / 刪除 按鈕 -->
         <div class="middle-action-row">
           <div class="campus-box">
             <label for="course-campus" class="campus-label">上課校區</label>
@@ -99,9 +98,7 @@
               <th>五</th>
             </tr>
           </thead>
-          <tbody id="schedule-body">
-            <!-- 由 JavaScript 動態產生 1~7 節 -->
-          </tbody>
+          <tbody id="schedule-body"></tbody>
         </table>
         <p class="hint-text">提示：直接點擊課表內的課程也可以快速刪除整門課</p>
       </div>
@@ -157,13 +154,12 @@
         <button type="button" id="btn-add-ge" class="ge-add-btn">＋ 加入通識候選</button>
       </div>
 
-      <!-- 已儲存的通識卡片列表（可查看時間、校區、衝堂狀態） -->
+      <!-- 已儲存的通識卡片列表 -->
       <div class="ge-list-title">已收藏的通識（<span id="ge-count">0</span> 門）</div>
       <div id="ge-list" class="ge-list"></div>
     </aside>
   </div>
 
-  <!-- 加上 ?v=3 強制瀏覽器重新載入最新程式 -->
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
